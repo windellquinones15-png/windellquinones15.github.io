@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Patrisha 💜</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            height: 100vh;
+            background: url("patrisha.jpg") center/cover no-repeat;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        body::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(117, 9, 224, 0.863);
+            backdrop-filter: blur(8px);
+        }
+        
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .container {
+            position: relative;
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(15px);
+            padding: 40px;
+            border-radius: 25px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(155, 89, 255, 0.4);
+            max-width: 400px;
+            color: white;
+            transition: 0.5s ease;
+            /* Removed scrolling */
+            max-height: none;
+            overflow: visible;
+        }
+        
+        .photo {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid #bb86fc;
+            margin-bottom: 15px;
+            box-shadow: 0 0 25px #bb86fc;
+        }
+        
+        h1 {
+            color: #e0b3ff;
+            margin-bottom: 10px;
+        }
+        
+        p {
+            margin-bottom: 20px;
+            color: #ddd;
+        }
+        
+        button {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 30px;
+            font-size: 14px;
+            cursor: pointer;
+            margin: 6px;
+            transition: 0.3s ease;
+        }
+        
+        .yes {
+            background: #bb86fc;
+            color: black;
+        }
+        
+        .yes:hover {
+            transform: scale(1.08);
+        }
+        
+        .no {
+            background: #ccc;
+            position: absolute;
+        }
+        
+        #letter {
+            display: none;
+            margin-top: 20px;
+            text-align: left;
+            white-space: pre-wrap;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+        
+        #memoriesBtn {
+            display: none;
+            margin-top: 20px;
+            padding: 12px 28px;
+            background: #ff77cc;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+        }
+        
+        #thankLetter {
+            display: none;
+            margin-top: 20px;
+            text-align: center;
+            font-size: 16px;
+            color: #ffe0f0;
+        }
+        /* Fullscreen video screen */
+        
+        #videoScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 99;
+            animation: fadeIn 0.8s ease;
+        }
+        
+        #videoScreen video {
+            width: 90%;
+            max-width: 800px;
+            border-radius: 20px;
+            box-shadow: 0 0 30px #ff77cc;
+        }
+        
+        #closeVideo {
+            margin-top: 20px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            background: #bb86fc;
+            color: black;
+            cursor: pointer;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <audio id="bgMusic" loop>
+    <source src="https://www.bensound.com/bensound-music/bensound-romantic.mp3" type="audio/mpeg">
+</audio>
+
+    <canvas id="fireworks"></canvas>
+
+    <div class="container">
+        <img src="patrisha.jpg" class="photo">
+        <h1>Patrisha Ibon Vidal 💜</h1>
+        <p id="question">Will you be my Valentine?</p>
+
+        <div id="buttons">
+            <button class="yes" onclick="celebrate()">Yes 💜</button>
+            <button class="no" id="noBtn">No 😅</button>
+        </div>
+
+        <div id="letter"></div>
+        <button id="memoriesBtn" onclick="showVideo()">💖 Memorable Moments 💖</button>
+        <div id="thankLetter">
+            <p>Thank you for sharing these special moments with me, Patrisha.<br> You’ve made this Valentine’s Day unforgettable. 💜</p>
+        </div>
+    </div>
+
+    <!-- Fullscreen Video Screen -->
+    <div id="videoScreen">
+        <video id="memoryVideo" controls>
+        <source src="patrisha-video.mp4" type="video/mp4">
+    </video>
+        <button id="closeVideo" onclick="closeVideoScreen()">Close 💜</button>
+    </div>
+
+    <script>
+        let attempts = 0;
+        const noBtn = document.getElementById("noBtn");
+
+        noBtn.addEventListener("mouseover", () => {
+            attempts++;
+            if (attempts >= 5) {
+                noBtn.innerText = "Yes 💜";
+                noBtn.classList.remove("no");
+                noBtn.classList.add("yes");
+                noBtn.style.position = "static";
+                noBtn.onclick = celebrate;
+            } else {
+                noBtn.style.top = Math.random() * (window.innerHeight - 50) + "px";
+                noBtn.style.left = Math.random() * (window.innerWidth - 100) + "px";
+            }
+        });
+
+        function confetti() {
+            for (let i = 0; i < 100; i++) {
+                let div = document.createElement("div");
+                div.style.position = "fixed";
+                div.style.width = "8px";
+                div.style.height = "8px";
+                div.style.background = `hsl(${Math.random()*360},100%,50%)`;
+                div.style.top = "50%";
+                div.style.left = "50%";
+                div.style.opacity = 1;
+                div.style.transform = `translate(${Math.random()*400-200}px,${Math.random()*400-200}px)`;
+                div.style.transition = "all 1s ease-out";
+                document.body.appendChild(div);
+                setTimeout(() => div.remove(), 1000);
+            }
+        }
+
+        function typeWriter(text, callback) {
+            let i = 0;
+            let speed = 90;
+            let output = document.getElementById("letter");
+            output.innerHTML = "";
+            output.style.display = "block";
+
+            function typing() {
+                if (i < text.length) {
+                    output.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(typing, speed);
+                } else if (callback) {
+                    callback();
+                }
+            }
+            typing();
+        }
+
+        const canvas = document.getElementById("fireworks");
+        const ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        let particles = [];
+
+        function createFirework() {
+            let x = Math.random() * canvas.width;
+            let y = Math.random() * canvas.height / 2;
+            for (let i = 0; i < 60; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    angle: Math.random() * 2 * Math.PI,
+                    speed: Math.random() * 4 + 1,
+                    radius: 2
+                });
+            }
+        }
+
+        function animate() {
+            ctx.fillStyle = "rgba(0,0,0,0.2)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, index) => {
+                p.x += Math.cos(p.angle) * p.speed;
+                p.y += Math.sin(p.angle) * p.speed;
+                p.radius *= 0.96;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, 2 * Math.PI);
+                ctx.fillStyle = "#bb86fc";
+                ctx.fill();
+                if (p.radius < 0.5) particles.splice(index, 1);
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // Celebrate
+        function celebrate() {
+            document.getElementById("buttons").style.display = "none";
+            document.getElementById("question").style.display = "none";
+            const music = document.getElementById("bgMusic");
+            music.play();
+            confetti();
+            createFirework();
+            typeWriter(
+                `Patrisha,
+
+Thank you for choosing me. Because of that, I promise you will never regret choosing me.
+
+From the first day I met you, my heart knew that you were special.
+Your laughter brightens even my darkest days,
+your voice is my favorite melody,
+and your smile is something I will never forget.
+
+I want to make every moment with you unforgettable.
+I want to be the one who supports you, protects you,
+and loves you endlessly. You deserve all the happiness in the world,
+and I vow to give my everything to make that possible.
+
+You are not just someone I like — you are the person
+I will always treasure, the one who makes my heart complete.
+
+I love you more than words can ever express,
+and I will choose you, every single day, forever and always. 💜`,
+                () => {
+                    document.getElementById("memoriesBtn").style.display = "inline-block";
+                }
+            );
+        }
+
+        // Show video in full-screen
+        function showVideo() {
+            document.getElementById("videoScreen").style.display = "flex";
+            document.getElementById("memoryVideo").play();
+        }
+
+        // Close video screen → show thank you letter
+        function closeVideoScreen() {
+            document.getElementById("videoScreen").style.display = "none";
+            const video = document.getElementById("memoryVideo");
+            video.pause();
+            video.currentTime = 0;
+            document.getElementById("memoriesBtn").style.display = "none";
+            document.getElementById("letter").style.display = "none";
+            document.getElementById("thankLetter").style.display = "block";
+        }
+    </script>
+
+</body>
+
+</html>
